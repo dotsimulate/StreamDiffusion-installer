@@ -28,7 +28,7 @@ def cuda_link_check_code(expected: str) -> str:
         "    print('SKIP (cp311 Windows wheel only)')\n"
         "else:\n"
         "    import cuda_link\n"
-        "    v = getattr(cuda_link, '__version__', '')\n"
+        "    v = str(getattr(cuda_link, '__version__', '') or '')\n"
         f"    need = {expected!r}\n"
         "    semver = re.compile(r'^(\\d+)\\.(\\d+)\\.(\\d+)$')\n"
         "    have_m, need_m = semver.match(v.strip()), semver.match(need.strip())\n"

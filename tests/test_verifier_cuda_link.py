@@ -70,6 +70,18 @@ def test_other_major_fails(tmp_path):
 
 
 @pytest.mark.skipif(not ON_CP311_WINDOWS, reason="the check only runs on cp311 Windows")
+def test_non_string_version_fails_with_the_message(tmp_path):
+    pkg = tmp_path / "cuda_link"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("__version__ = None\n", encoding="utf-8")
+    result = subprocess.run([sys.executable, "-c", cuda_link_check_code("2.3.1")], cwd=tmp_path,
+                            capture_output=True, text=True, timeout=60, check=False)
+    assert result.returncode != 0
+    assert "cuda-link without a version installed, 2.x >= 2.3.1 required" in result.stderr
+    assert "AttributeError" not in result.stderr
+
+
+@pytest.mark.skipif(not ON_CP311_WINDOWS, reason="the check only runs on cp311 Windows")
 @pytest.mark.parametrize("installed,required,expected", VECTORS["vectors"],
                          ids=[f"{i}-vs-{r}" for i, r, _ in VECTORS["vectors"]])
 def test_check_matches_the_cuda_link_vectors(tmp_path, installed, required, expected):
