@@ -17,16 +17,27 @@ def expected_cuda_link_version() -> str:
 
 
 def cuda_link_check_code(expected: str) -> str:
-    """Exact-version check: an older importable cuda-link left behind by a failed wheel install
-    must fail here, because TouchDesigner's component only runs against this exact version."""
+    """Compatible-version check (cuda-link ADR-0018): TouchDesigner's component runs against any
+    install of the same major at `expected` or newer. An older importable cuda-link left behind by
+    a failed wheel install, or another major, must fail here. A version that is not plain X.Y.Z
+    passes only when it equals `expected`. tests/fixtures/version_compat_vectors.json is the rule."""
+    major = expected.split(".")[0]
     return (
-        "import sys\n"
+        "import re, sys\n"
         "if not (sys.platform == 'win32' and sys.version_info[:2] == (3, 11)):\n"
         "    print('SKIP (cp311 Windows wheel only)')\n"
         "else:\n"
         "    import cuda_link\n"
         "    v = getattr(cuda_link, '__version__', '')\n"
-        f"    assert v == {expected!r}, 'cuda-link ' + (v or 'without a version') + ' installed, {expected} required'\n"
+        f"    need = {expected!r}\n"
+        "    semver = re.compile(r'^(\\d+)\\.(\\d+)\\.(\\d+)$')\n"
+        "    have_m, need_m = semver.match(v.strip()), semver.match(need.strip())\n"
+        "    if have_m and need_m:\n"
+        "        have_t, need_t = tuple(map(int, have_m.groups())), tuple(map(int, need_m.groups()))\n"
+        "        ok = have_t[0] == need_t[0] and have_t >= need_t\n"
+        "    else:\n"
+        "        ok = bool(v) and v == need\n"
+        f"    assert ok, 'cuda-link ' + (v or 'without a version') + ' installed, {major}.x >= {expected} required'\n"
         "    print(v)\n"
     )
 
@@ -95,7 +106,7 @@ VERIFICATION_CHECKS = [
     (
         "cuda-link",
         cuda_link_check_code(expected_cuda_link_version()),
-        f"cuda-link {expected_cuda_link_version()} (CUDA-IPC zero-copy transport, phase4b)",
+        f"cuda-link {expected_cuda_link_version().split('.')[0]}.x >= {expected_cuda_link_version()} (CUDA-IPC zero-copy transport, phase4b)",
     ),
     (
         "insightface",
