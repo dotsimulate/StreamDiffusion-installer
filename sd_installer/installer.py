@@ -403,8 +403,11 @@ class Installer:
             capture_output=True,
         )
 
-        # Install correct opencv
-        self._run_pip(["--no-deps", f"opencv-python=={MANUAL_PINS['opencv-python']}"])
+        # Install correct opencv. --force-reinstall: the variants share the cv2/ folder, so the uninstall
+        # above deletes opencv-python's files too while its record stays, and a plain install would then
+        # skip it as "already satisfied", leaving a cv2 with no INTER_AREA / __version__ (Step 2 on an
+        # existing venv, once a dependency had pulled in opencv-python-headless).
+        self._run_pip(["--no-deps", "--force-reinstall", f"opencv-python=={MANUAL_PINS['opencv-python']}"])
 
     def phase7_numpy_lock(self):
         """Phase 7: Final numpy/protobuf lock + security floor pins."""
