@@ -80,7 +80,7 @@ CUDA_LINK_WHEELS = {
     (
         3,
         11,
-    ): "https://github.com/forkni/cuda-link/releases/download/v2.2.0/cuda_link-2.2.0-cp311-cp311-win_amd64.whl",
+    ): "https://github.com/forkni/cuda-link/releases/download/v2.3.2/cuda_link-2.3.2-cp311-cp311-win_amd64.whl",
 }
 
 
@@ -88,7 +88,7 @@ def cuda_link_wheel_version() -> str:
     """The cuda-link version of the cp311 wheel phase4b installs, read from its URL.
 
     The URL is the one place that names the version: phase4b's messages and the verifier's
-    exact-version check both follow it, so a bump is one edit.
+    version check (same major, this version or newer) both follow it, so a bump is one edit.
     """
     match = re.search(r"/cuda_link-([0-9][0-9A-Za-z.]*)-cp311-", CUDA_LINK_WHEELS.get((3, 11), ""))
     return match.group(1) if match else ""
