@@ -80,7 +80,7 @@ CUDA_LINK_WHEELS = {
     (
         3,
         11,
-    ): "https://github.com/forkni/cuda-link/releases/download/v2.3.1/cuda_link-2.3.1-cp311-cp311-win_amd64.whl",
+    ): "https://github.com/forkni/cuda-link/releases/download/v2.3.2/cuda_link-2.3.2-cp311-cp311-win_amd64.whl",
 }
 
 
